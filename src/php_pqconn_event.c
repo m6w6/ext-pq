@@ -31,13 +31,21 @@ static int apply_event(zval *p, void *a)
 {
 	php_pq_callback_t *cb = Z_PTR_P(p);
 	zval *args = a;
-	zval rv;
 
+	ZEND_ASSERT(args != NULL && Z_TYPE_P(args) == IS_ARRAY);
+
+#if PHP_VERSION_ID >= 80000
+	cb->fci.named_params = Z_ARRVAL_P(args);
+	zend_call_function(&cb->fci, &cb->fcc);
+	cb->fci.named_params = NULL;
+#else
+	zval rv;
 	ZVAL_NULL(&rv);
 	zend_fcall_info_args(&cb->fci, args);
 	zend_fcall_info_call(&cb->fci, &cb->fcc, &rv, NULL);
 	zend_fcall_info_args_clear(&cb->fci, 0);
 	zval_ptr_dtor(&rv);
+#endif
 
 	return ZEND_HASH_APPLY_KEEP;
 }
@@ -138,8 +146,11 @@ static void php_pqconn_event_resultcreate(PGEventResultCreate *event)
 			zval res;
 
 			php_pq_object_to_zval(obj, &res);
-			zend_fcall_info_argn(&data->obj->intern->onevent.fci, 1, &res);
-			zend_fcall_info_call(&data->obj->intern->onevent.fci, &data->obj->intern->onevent.fcc, NULL, NULL);
+			data->obj->intern->onevent.fci.param_count = 1;
+			data->obj->intern->onevent.fci.params = &res;
+			zend_call_function(&data->obj->intern->onevent.fci, &data->obj->intern->onevent.fcc);
+			data->obj->intern->onevent.fci.param_count = 0;
+			data->obj->intern->onevent.fci.params = NULL;
 			zval_ptr_dtor(&res);
 		}
 
