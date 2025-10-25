@@ -137,19 +137,23 @@ static int apply_notify_listener(zval *p, void *arg)
 {
 	php_pq_callback_t *listener = Z_PTR_P(p);
 	PGnotify *nfy = arg;
-	zval zpid, zchannel, zmessage;
 
-	ZVAL_LONG(&zpid, nfy->be_pid);
-	ZVAL_STRING(&zchannel, nfy->relname);
-	ZVAL_STRING(&zmessage, nfy->extra);
+	/* Argument 1 is the PID, argument 2 is the channel, and argument 3 is the message */
+	zval args[3];
 
-	zend_fcall_info_argn(&listener->fci, 3, &zchannel, &zmessage, &zpid);
-	zend_fcall_info_call(&listener->fci, &listener->fcc, NULL, NULL);
-	zend_fcall_info_args_clear(&listener->fci, 0);
+	ZVAL_LONG(&args[0], nfy->be_pid);
+	ZVAL_STRING(&args[1], nfy->relname);
+	ZVAL_STRING(&args[2], nfy->extra);
 
+	listener->fci.param_count = 3;
+	listener->fci.params = args;
+	zend_call_function(&listener->fci, &listener->fcc);
+
+	listener->fci.param_count = 0;
+	listener->fci.params = NULL;
 	zval_ptr_dtor(&zchannel);
 	zval_ptr_dtor(&zmessage);
-	zval_ptr_dtor(&zpid);
+	/* Don't need to free the PID as it is a long */
 
 	return ZEND_HASH_APPLY_KEEP;
 }
