@@ -519,11 +519,11 @@ static void php_pqconn_object_read_server_version(void *o, zval *return_value)
 }
 #endif
 
-static ZEND_RESULT_CODE php_pqconn_update_socket(zval *zobj, php_pqconn_object_t *obj)
+static zend_result php_pqconn_update_socket(zval *zobj, php_pqconn_object_t *obj)
 {
 	zval zsocket, zmember;
 	php_stream *stream;
-	ZEND_RESULT_CODE retval;
+	zend_result retval;
 	int socket;
 
 	if (!obj) {
@@ -695,7 +695,7 @@ static PHP_METHOD(pqconn, __construct) {
 	char *dsn_str = "";
 	size_t dsn_len = 0;
 	zend_long flags = 0;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|sl", &dsn_str, &dsn_len, &flags);
@@ -748,7 +748,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_reset, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, reset) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -775,7 +775,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_reset_async, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, resetAsync) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -806,7 +806,7 @@ static PHP_METHOD(pqconn, unlisten)
 	zend_error_handling zeh;
 	char *channel_str;
 	size_t channel_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "s", &channel_str, &channel_len);
@@ -835,7 +835,7 @@ static PHP_METHOD(pqconn, unlistenAsync) {
 	zend_error_handling zeh;
 	char *channel_str;
 	size_t channel_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "s", &channel_str, &channel_len);
@@ -903,7 +903,7 @@ static PHP_METHOD(pqconn, listen) {
 	char *channel_str = NULL;
 	size_t channel_len = 0;
 	php_pq_callback_t listener = PHP_PQ_CALLBACK_INIT;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sf", &channel_str, &channel_len, &listener.fci, &listener.fcc);
@@ -957,7 +957,7 @@ static PHP_METHOD(pqconn, listenAsync) {
 	char *channel_str = NULL;
 	size_t channel_len = 0;
 	php_pq_callback_t listener = PHP_PQ_CALLBACK_INIT;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sf", &channel_str, &channel_len, &listener.fci, &listener.fcc);
@@ -1003,7 +1003,7 @@ static PHP_METHOD(pqconn, notify) {
 	zend_error_handling zeh;
 	char *channel_str, *message_str;
 	size_t channel_len, message_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "ss", &channel_str, &channel_len, &message_str, &message_len);
@@ -1040,7 +1040,7 @@ static PHP_METHOD(pqconn, notifyAsync) {
 	zend_error_handling zeh;
 	char *channel_str, *message_str;
 	size_t channel_len, message_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "ss", &channel_str, &channel_len, &message_str, &message_len);
@@ -1069,7 +1069,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_poll, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, poll) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -1097,7 +1097,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_flush, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, flush) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -1134,7 +1134,7 @@ static PHP_METHOD(pqconn, exec) {
 	zend_error_handling zeh;
 	char *query_str;
 	size_t query_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "s", &query_str, &query_len);
@@ -1165,7 +1165,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_get_result, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, getResult) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -1200,7 +1200,7 @@ static PHP_METHOD(pqconn, execAsync) {
 	php_pq_callback_t resolver = PHP_PQ_CALLBACK_INIT;
 	char *query_str;
 	size_t query_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "s|f", &query_str, &query_len, &resolver.fci, &resolver.fcc);
@@ -1236,7 +1236,7 @@ static PHP_METHOD(pqconn, execParams) {
 	size_t query_len;
 	zval *zparams;
 	zval *ztypes = NULL;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sa/|a/!", &query_str, &query_len, &zparams, &ztypes);
@@ -1283,7 +1283,7 @@ static PHP_METHOD(pqconn, execParamsAsync) {
 	size_t query_len;
 	zval *zparams;
 	zval *ztypes = NULL;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sa/|a/!f", &query_str, &query_len, &zparams, &ztypes, &resolver.fci, &resolver.fcc);
@@ -1318,10 +1318,10 @@ static PHP_METHOD(pqconn, execParamsAsync) {
 	zend_restore_error_handling(&zeh);
 }
 
-ZEND_RESULT_CODE php_pqconn_prepare(zval *object, php_pqconn_object_t *obj, const char *name, const char *query, php_pq_params_t *params)
+zend_result php_pqconn_prepare(zval *object, php_pqconn_object_t *obj, const char *name, const char *query, php_pq_params_t *params)
 {
 	PGresult *res;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	if (!obj) {
 		obj = PHP_PQ_OBJ(object, NULL);
@@ -1351,7 +1351,7 @@ static PHP_METHOD(pqconn, prepare) {
 	zval *ztypes = NULL;
 	char *name_str, *query_str;
 	size_t name_len, *query_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "ss|a/!", &name_str, &name_len, &query_str, &query_len, &ztypes);
@@ -1376,9 +1376,9 @@ static PHP_METHOD(pqconn, prepare) {
 	}
 }
 
-ZEND_RESULT_CODE php_pqconn_prepare_async(zval *object, php_pqconn_object_t *obj, const char *name, const char *query, php_pq_params_t *params)
+zend_result php_pqconn_prepare_async(zval *object, php_pqconn_object_t *obj, const char *name, const char *query, php_pq_params_t *params)
 {
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	if (!obj) {
 		obj = PHP_PQ_OBJ(object, NULL);
@@ -1406,7 +1406,7 @@ static PHP_METHOD(pqconn, prepareAsync) {
 	zval *ztypes = NULL;
 	char *name_str, *query_str;
 	size_t name_len, *query_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "ss|a/!", &name_str, &name_len, &query_str, &query_len, &ztypes);
@@ -1431,10 +1431,10 @@ static PHP_METHOD(pqconn, prepareAsync) {
 	}
 }
 
-ZEND_RESULT_CODE php_pqconn_declare(zval *object, php_pqconn_object_t *obj, const char *decl)
+zend_result php_pqconn_declare(zval *object, php_pqconn_object_t *obj, const char *decl)
 {
 	PGresult *res;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	if (!obj) {
 		obj = PHP_PQ_OBJ(object, NULL);
@@ -1464,7 +1464,7 @@ static PHP_METHOD(pqconn, declare) {
 	char *name_str, *query_str;
 	size_t name_len, query_len;
 	zend_long flags;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sls", &name_str, &name_len, &flags, &query_str, &query_len);
@@ -1490,9 +1490,9 @@ static PHP_METHOD(pqconn, declare) {
 	}
 }
 
-ZEND_RESULT_CODE php_pqconn_declare_async(zval *object, php_pqconn_object_t *obj, const char *decl)
+zend_result php_pqconn_declare_async(zval *object, php_pqconn_object_t *obj, const char *decl)
 {
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	if (!obj) {
 		obj = PHP_PQ_OBJ(object, NULL);
@@ -1520,7 +1520,7 @@ static PHP_METHOD(pqconn, declareAsync) {
 	char *name_str, *query_str;
 	size_t name_len, query_len;
 	zend_long flags;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sls", &name_str, &name_len, &flags, &query_str, &query_len);
@@ -1652,9 +1652,9 @@ static PHP_METHOD(pqconn, unescapeBytea) {
 	}
 }
 
-ZEND_RESULT_CODE php_pqconn_start_transaction(zval *zconn, php_pqconn_object_t *conn_obj, long isolation, zend_bool readonly, zend_bool deferrable)
+zend_result php_pqconn_start_transaction(zval *zconn, php_pqconn_object_t *conn_obj, long isolation, zend_bool readonly, zend_bool deferrable)
 {
-	ZEND_RESULT_CODE rv = FAILURE;
+	zend_result rv = FAILURE;
 
 	if (!conn_obj) {
 		conn_obj = PHP_PQ_OBJ(zconn, NULL);
@@ -1692,9 +1692,9 @@ ZEND_RESULT_CODE php_pqconn_start_transaction(zval *zconn, php_pqconn_object_t *
 	return rv;
 }
 
-ZEND_RESULT_CODE php_pqconn_start_transaction_async(zval *zconn, php_pqconn_object_t *conn_obj, long isolation, zend_bool readonly, zend_bool deferrable)
+zend_result php_pqconn_start_transaction_async(zval *zconn, php_pqconn_object_t *conn_obj, long isolation, zend_bool readonly, zend_bool deferrable)
 {
-	ZEND_RESULT_CODE rv = FAILURE;
+	zend_result rv = FAILURE;
 
 	if (!conn_obj) {
 		conn_obj = PHP_PQ_OBJ(zconn, NULL);
@@ -1740,7 +1740,7 @@ static PHP_METHOD(pqconn, startTransaction) {
 	zend_long isolation = obj->intern ? obj->intern->default_txn_isolation : PHP_PQTXN_READ_COMMITTED;
 	zend_bool readonly = obj->intern ? obj->intern->default_txn_readonly : 0;
 	zend_bool deferrable = obj->intern ? obj->intern->default_txn_deferrable : 0;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|lbb", &isolation, &readonly, &deferrable);
@@ -1775,7 +1775,7 @@ static PHP_METHOD(pqconn, startTransactionAsync) {
 	zend_long isolation = obj->intern ? obj->intern->default_txn_isolation : PHP_PQTXN_READ_COMMITTED;
 	zend_bool readonly = obj->intern ? obj->intern->default_txn_readonly : 0;
 	zend_bool deferrable = obj->intern ? obj->intern->default_txn_deferrable : 0;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|lbb", &isolation, &readonly, &deferrable);
@@ -1838,7 +1838,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, off) {
 	zend_error_handling zeh;
 	zend_string *type;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "S", &type);
@@ -1864,7 +1864,7 @@ static PHP_METHOD(pqconn, on) {
 	char *type_str;
 	size_t type_len;
 	php_pq_callback_t cb = PHP_PQ_CALLBACK_INIT;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "sf", &type_str, &type_len, &cb.fci, &cb.fcc);
@@ -1906,7 +1906,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_set_converter, 0, 0, 1)
 	ZEND_ARG_OBJ_INFO(0, converter, pq\\Converter, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, setConverter) {
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 	zend_error_handling zeh;
 	zval *zcnv;
 
@@ -1944,7 +1944,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqconn_unset_converter, 0, 0, 1)
 	ZEND_ARG_OBJ_INFO(0, converter, pq\\Converter, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqconn, unsetConverter) {
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 	zend_error_handling zeh;
 	zval *zcnv;
 
@@ -2031,7 +2031,7 @@ PHP_MINIT_FUNCTION(pqconn)
 	php_pqconn_class_entry->create_object = php_pqconn_create_object;
 
 	memcpy(&php_pqconn_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqconn_object_handlers.offset = XtOffsetOf(php_pqconn_object_t, zo);
+	php_pqconn_object_handlers.offset = offsetof(php_pqconn_object_t, zo);
 	php_pqconn_object_handlers.free_obj = php_pqconn_object_free;
 	php_pqconn_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqconn_object_handlers.write_property = php_pq_object_write_prop;

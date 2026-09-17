@@ -107,7 +107,7 @@ static PHP_METHOD(pqcopy, __construct) {
 	char *expr_str, *opt_str = "";
 	size_t expr_len, opt_len = 0;
 	zend_long direction;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "Osl|s", &zconn, php_pqconn_class_entry, &expr_str, &expr_len, &direction, &opt_str, &opt_len);
@@ -171,7 +171,7 @@ static PHP_METHOD(pqcopy, put) {
 	zend_error_handling zeh;
 	char *data_str;
 	size_t data_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data_str, &data_len);
@@ -200,7 +200,7 @@ static PHP_METHOD(pqcopy, end) {
 	zend_error_handling zeh;
 	char *error_str = NULL;
 	size_t error_len = 0;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|s!", &error_str, &error_len);
@@ -238,7 +238,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqcopy, get) {
 	zend_error_handling zeh;
 	zval *zdata;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "z", &zdata);
@@ -275,7 +275,7 @@ static PHP_METHOD(pqcopy, get) {
 
 			default:
 				ZVAL_DEREF(zdata);
-				zval_dtor(zdata);
+				zval_ptr_dtor_nogc(zdata);
 				if (buffer) {
 					ZVAL_STRINGL(zdata, buffer, bytes);
 				} else {
@@ -316,7 +316,7 @@ PHP_MINIT_FUNCTION(pqcopy)
 	php_pqcopy_class_entry->create_object = php_pqcopy_create_object;
 
 	memcpy(&php_pqcopy_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqcopy_object_handlers.offset = XtOffsetOf(php_pqcopy_object_t, zo);
+	php_pqcopy_object_handlers.offset = offsetof(php_pqcopy_object_t, zo);
 	php_pqcopy_object_handlers.free_obj = php_pqcopy_object_free;
 	php_pqcopy_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqcopy_object_handlers.write_property = php_pq_object_write_prop;

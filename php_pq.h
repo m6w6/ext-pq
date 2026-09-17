@@ -44,6 +44,10 @@ ZEND_EXTERN_MODULE_GLOBALS(php_pq);
 #	define PHP_PQ_G (&php_pq_globals)
 #endif
 
+#if PHP_VERSION_ID < 80000
+typedef ZEND_RESULT_CODE zend_result;
+#endif
+
 #endif	/* PHP_PQ_H */
 
 

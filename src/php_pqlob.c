@@ -159,7 +159,7 @@ static ssize_t php_pqlob_stream_read(php_stream *stream, char *buffer, size_t le
 #endif
 }
 
-static ZEND_RESULT_CODE php_pqlob_stream_close(php_stream *stream, int close_handle)
+static zend_result php_pqlob_stream_close(php_stream *stream, int close_handle)
 {
 	return SUCCESS;
 }
@@ -169,9 +169,9 @@ static int php_pqlob_stream_flush(php_stream *stream)
 	return SUCCESS;
 }
 
-static ZEND_RESULT_CODE php_pqlob_stream_seek(php_stream *stream, zend_off_t offset, int whence, zend_off_t *newoffset)
+static zend_result php_pqlob_stream_seek(php_stream *stream, zend_off_t offset, int whence, zend_off_t *newoffset)
 {
-	ZEND_RESULT_CODE rv = FAILURE;
+	zend_result rv = FAILURE;
 	php_pqlob_object_t *obj = stream->abstract;
 
 	if (obj) {
@@ -235,7 +235,7 @@ static PHP_METHOD(pqlob, __construct) {
 	zend_error_handling zeh;
 	zval *ztxn;
 	zend_long mode = INV_WRITE|INV_READ, loid = InvalidOid;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "O|ll", &ztxn, php_pqtxn_class_entry, &loid, &mode);
@@ -284,7 +284,7 @@ static PHP_METHOD(pqlob, write) {
 	zend_error_handling zeh;
 	char *data_str;
 	size_t data_len;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data_str, &data_len);
@@ -317,7 +317,7 @@ static PHP_METHOD(pqlob, read) {
 	zend_error_handling zeh;
 	zend_long length = 0x1000;
 	zval *zread = NULL;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|lz!", &length, &zread);
@@ -338,7 +338,7 @@ static PHP_METHOD(pqlob, read) {
 			} else {
 				if (zread) {
 					ZVAL_DEREF(zread);
-					zval_dtor(zread);
+					zval_ptr_dtor_nogc(zread);
 					ZVAL_LONG(zread, read);
 				}
 				buffer->val[buffer->len = read] = '\0';
@@ -357,7 +357,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqlob, seek) {
 	zend_error_handling zeh;
 	zend_long offset, whence = SEEK_SET;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "l|l", &offset, &whence);
@@ -386,7 +386,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqlob_tell, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqlob, tell) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -417,7 +417,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqlob, truncate) {
 	zend_error_handling zeh;
 	zend_long length = 0;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|l", &length);
@@ -466,7 +466,7 @@ PHP_MINIT_FUNCTION(pqlob)
 	php_pqlob_class_entry->create_object = php_pqlob_create_object;
 
 	memcpy(&php_pqlob_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqlob_object_handlers.offset = XtOffsetOf(php_pqlob_object_t, zo);
+	php_pqlob_object_handlers.offset = offsetof(php_pqlob_object_t, zo);
 	php_pqlob_object_handlers.free_obj = php_pqlob_object_free;
 	php_pqlob_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqlob_object_handlers.write_property = php_pq_object_write_prop;

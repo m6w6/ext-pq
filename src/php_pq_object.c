@@ -16,6 +16,7 @@
 
 #include <php.h>
 
+#include "php_pq.h"
 #include "php_pq_object.h"
 #include "php_pq_misc.h"
 

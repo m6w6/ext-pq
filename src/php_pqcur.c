@@ -62,7 +62,7 @@ static void cur_close(php_pqcur_object_t *obj, zend_bool async, zend_bool silent
 static void cur_open(INTERNAL_FUNCTION_PARAMETERS, zend_bool async)
 {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 	php_pqcur_object_t *obj;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
@@ -97,7 +97,7 @@ static void cur_fetch_or_move(INTERNAL_FUNCTION_PARAMETERS, const char *action, 
 {
 	char *spec_str = "1";
 	size_t spec_len = 1;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 	php_pq_callback_t resolver = PHP_PQ_CALLBACK_INIT;
 	zend_error_handling zeh;
 
@@ -273,7 +273,7 @@ static PHP_METHOD(pqcur, __construct) {
 	size_t name_len, query_len;
 	zend_long flags;
 	zval *zconn;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 	zend_bool async = 0;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
@@ -326,7 +326,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqcur, close)
 {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -348,7 +348,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqcur, closeAsync)
 {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -428,7 +428,7 @@ PHP_MINIT_FUNCTION(pqcur)
 	php_pqcur_class_entry->create_object = php_pqcur_create_object;
 
 	memcpy(&php_pqcur_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqcur_object_handlers.offset = XtOffsetOf(php_pqcur_object_t, zo);
+	php_pqcur_object_handlers.offset = offsetof(php_pqcur_object_t, zo);
 	php_pqcur_object_handlers.free_obj = php_pqcur_object_free;
 	php_pqcur_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqcur_object_handlers.write_property = php_pq_object_write_prop;

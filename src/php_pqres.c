@@ -97,7 +97,7 @@ static void php_pqres_internal_iterator_dtor(php_pqres_object_t *obj)
 	}
 }
 
-static ZEND_RESULT_CODE php_pqres_iterator_valid(zend_object_iterator *i)
+static zend_result php_pqres_iterator_valid(zend_object_iterator *i)
 {
 	php_pqres_iterator_t *iter = (php_pqres_iterator_t *) i;
 	php_pqres_object_t *obj = PHP_PQ_OBJ(&i->data, NULL);
@@ -398,7 +398,7 @@ static zend_object_iterator_funcs php_pqres_iterator_funcs = {
 #endif
 };
 
-static inline ZEND_RESULT_CODE php_pqres_count_elements_ex(zend_object *object, zend_long *count)
+static inline zend_result php_pqres_count_elements_ex(zend_object *object, zend_long *count)
 {
 	php_pqres_object_t *obj = PHP_PQ_OBJ(NULL, object);
 
@@ -410,18 +410,18 @@ static inline ZEND_RESULT_CODE php_pqres_count_elements_ex(zend_object *object, 
 	}
 }
 #if PHP_VERSION_ID >= 80000
-static ZEND_RESULT_CODE php_pqres_count_elements(zend_object *object, zend_long *count)
+static zend_result php_pqres_count_elements(zend_object *object, zend_long *count)
 {
 	return php_pqres_count_elements_ex(object, count);
 }
 #else
-static ZEND_RESULT_CODE php_pqres_count_elements(zval *object, zend_long *count)
+static zend_result php_pqres_count_elements(zval *object, zend_long *count)
 {
 	return php_pqres_count_elements_ex(Z_OBJ_P(object), count);
 }
 #endif
 
-ZEND_RESULT_CODE php_pqres_success(PGresult *res)
+zend_result php_pqres_success(PGresult *res)
 {
 	zval zexc, zsqlstate;
 
@@ -668,9 +668,9 @@ static void php_pqres_object_write_auto_conv(void *o, zval *value)
 	obj->intern->auto_convert = zval_get_long(value);
 }
 
-static ZEND_RESULT_CODE php_pqres_iteration(zval *zobj, php_pqres_object_t *obj, php_pqres_fetch_t fetch_type, zval *row)
+static zend_result php_pqres_iteration(zval *zobj, php_pqres_object_t *obj, php_pqres_fetch_t fetch_type, zval *row)
 {
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 	php_pqres_fetch_t orig_fetch;
 
 	if (!obj) {
@@ -698,7 +698,7 @@ typedef struct php_pqres_col {
 	int num;
 } php_pqres_col_t;
 
-static ZEND_RESULT_CODE column_nn(php_pqres_object_t *obj, zval *zcol, php_pqres_col_t *col)
+static zend_result column_nn(php_pqres_object_t *obj, zval *zcol, php_pqres_col_t *col)
 {
 	zend_long index = -1;
 	char *name = NULL;
@@ -753,7 +753,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, bind) {
 	zval *zcol, *zref;
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "z/z", &zcol, &zref);
@@ -788,7 +788,7 @@ static int apply_bound(zval *zbound, int argc, va_list argv, zend_hash_key *key)
 {
 	zval *zvalue;
 	zval *zrow = va_arg(argv, zval *);
-	ZEND_RESULT_CODE *rv = va_arg(argv, ZEND_RESULT_CODE *);
+	zend_result *rv = va_arg(argv, zend_result *);
 
 	if (!(zvalue = zend_hash_index_find(Z_ARRVAL_P(zrow), key->h))) {
 		php_error_docref(NULL, E_WARNING, "Failed to find column ad index " ZEND_ULONG_FMT, key->h);
@@ -796,7 +796,7 @@ static int apply_bound(zval *zbound, int argc, va_list argv, zend_hash_key *key)
 		return ZEND_HASH_APPLY_STOP;
 	} else {
 		ZVAL_DEREF(zbound);
-		zval_dtor(zbound);
+		zval_ptr_dtor_nogc(zbound);
 		ZVAL_COPY(zbound, zvalue);
 		*rv = SUCCESS;
 		return ZEND_HASH_APPLY_KEEP;
@@ -807,7 +807,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqres_fetch_bound, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, fetchBound) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -841,7 +841,7 @@ static PHP_METHOD(pqres, fetchRow) {
 	zend_error_handling zeh;
 	php_pqres_object_t *obj = PHP_PQ_OBJ(getThis(), NULL);
 	zend_long fetch_type = -1;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|l", &fetch_type);
@@ -891,7 +891,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, fetchCol) {
 	zend_error_handling zeh;
 	zval *zcol = NULL, *zref;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "z|z/!", &zref, &zcol);
@@ -918,7 +918,7 @@ static PHP_METHOD(pqres, fetchCol) {
 						RETVAL_FALSE;
 					} else {
 						ZVAL_DEREF(zref);
-						zval_dtor(zref);
+						zval_ptr_dtor_nogc(zref);
 						ZVAL_ZVAL(zref, zres, 1, 0);
 						RETVAL_TRUE;
 					}
@@ -935,7 +935,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, fetchAllCols) {
 	zend_error_handling zeh;
 	zval *zcol = NULL;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|z!", &zcol);
@@ -967,7 +967,7 @@ static PHP_METHOD(pqres, fetchAllCols) {
 struct apply_to_col_arg {
 	php_pqres_object_t *obj;
 	php_pqres_col_t *cols;
-	ZEND_RESULT_CODE status;
+	zend_result status;
 };
 
 static int apply_to_col(zval *c, void *a)
@@ -1011,7 +1011,7 @@ static PHP_METHOD(pqres, map) {
 	zend_error_handling zeh;
 	zval *zkeys = 0, *zvals = 0;
 	zend_long fetch_type = -1;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|z/!z/!l", &zkeys, &zvals, &fetch_type);
@@ -1133,7 +1133,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, fetchAll) {
 	zend_error_handling zeh;
 	zend_long fetch_type = -1;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|l", &fetch_type);
@@ -1165,7 +1165,7 @@ ZEND_BEGIN_ARG_WITH_TENTATIVE_RETURN_TYPE_INFO_EX(ai_pqres_count, 0, 0, IS_LONG,
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, count) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -1186,7 +1186,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqres_desc, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, desc) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -1214,7 +1214,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqres, getIterator)
 {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -1270,7 +1270,7 @@ PHP_MINIT_FUNCTION(pqres)
 #endif
 
 	memcpy(&php_pqres_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqres_object_handlers.offset = XtOffsetOf(php_pqres_object_t, zo);
+	php_pqres_object_handlers.offset = offsetof(php_pqres_object_t, zo);
 	php_pqres_object_handlers.free_obj = php_pqres_object_free;
 	php_pqres_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqres_object_handlers.write_property = php_pq_object_write_prop;
