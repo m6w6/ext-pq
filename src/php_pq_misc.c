@@ -180,7 +180,7 @@ static PHP_METHOD(pqdt, createFromFormat)
 	char *fmt_str, *dt_str;
 	size_t fmt_len, dt_len;
 	zval *ztz = NULL;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "ss|O", &fmt_str, &fmt_len, &dt_str, &dt_len, &ztz, php_date_get_timezone_ce());
@@ -205,7 +205,7 @@ zval *php_pqdt_from_string(zval *zv, char *input_fmt, char *dt_str, size_t dt_le
 	php_date_instantiate(php_pqdt_class_entry, zv);
 	dobj = php_date_obj_from_obj(Z_OBJ_P(zv));
 	if (!php_date_initialize(dobj, dt_str, dt_len, input_fmt, ztimezone, 1)) {
-		zval_dtor(zv);
+		zval_ptr_dtor_nogc(zv);
 		ZVAL_NULL(zv);
 	} else if (output_fmt) {
 		zval fmt;
@@ -315,7 +315,7 @@ static char caa(ArrayParserState *a, const char *any, unsigned advance)
 	return 0;
 }
 
-static ZEND_RESULT_CODE add_element(ArrayParserState *a, const char *start)
+static zend_result add_element(ArrayParserState *a, const char *start)
 {
 	zval zelem;
 	zend_string *zstr = zend_string_init(start, a->ptr - start, 0);
@@ -330,7 +330,7 @@ static ZEND_RESULT_CODE add_element(ArrayParserState *a, const char *start)
 		ZVAL_NULL(&zelem);
 	}
 
-	if (!ZVAL_IS_NULL(&zelem)) {
+	if (!Z_ISNULL(zelem)) {
 		php_pqres_typed_zval(a->res, a->typ, &zelem);
 	}
 
@@ -338,9 +338,9 @@ static ZEND_RESULT_CODE add_element(ArrayParserState *a, const char *start)
 	return SUCCESS;
 }
 
-static ZEND_RESULT_CODE parse_array(ArrayParserState *a);
+static zend_result parse_array(ArrayParserState *a);
 
-static ZEND_RESULT_CODE parse_element(ArrayParserState *a, char delim)
+static zend_result parse_element(ArrayParserState *a, char delim)
 {
 	const char *el;
 
@@ -398,7 +398,7 @@ static ZEND_RESULT_CODE parse_element(ArrayParserState *a, char delim)
 	return FAILURE;
 }
 
-static ZEND_RESULT_CODE parse_elements(ArrayParserState *a)
+static zend_result parse_elements(ArrayParserState *a)
 {
 	char delims[] = {'}', (char) PHP_PQ_DELIM_OF_ARRAY(a->typ), 0};
 
@@ -422,7 +422,7 @@ static ZEND_RESULT_CODE parse_elements(ArrayParserState *a)
 	return FAILURE;
 }
 
-static ZEND_RESULT_CODE parse_array(ArrayParserState *a)
+static zend_result parse_array(ArrayParserState *a)
 {
 	HashTableList *list;
 
@@ -472,7 +472,7 @@ HashTable *php_pq_parse_array(php_pqres_t *res, const char *val_str, size_t val_
 		while (a.list) {
 			HashTableList *l = a.list->parent;
 
-			zval_dtor(&a.list->arr);
+			zval_ptr_dtor_nogc(&a.list->arr);
 			efree(a.list);
 			a.list = l;
 		}

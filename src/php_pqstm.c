@@ -174,7 +174,7 @@ static PHP_METHOD(pqstm, __construct) {
 	char *name_str, *query_str;
 	size_t name_len, *query_len;
 	zend_bool async = 0;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "Oss|a/!b", &zconn, php_pqconn_class_entry, &name_str, &name_len, &query_str, &query_len, &ztypes, &async);
@@ -211,7 +211,7 @@ static PHP_METHOD(pqstm, bind) {
 	zend_long param_no;
 	zval *param_ref;
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "lz", &param_no, &param_ref);
@@ -238,7 +238,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqstm, exec) {
 	zend_error_handling zeh;
 	zval *zparams = NULL;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|a/!", &zparams);
@@ -276,7 +276,7 @@ static PHP_METHOD(pqstm, execAsync) {
 	zend_error_handling zeh;
 	zval *zparams = NULL;
 	php_pq_callback_t resolver = PHP_PQ_CALLBACK_INIT;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "|a/!f", &zparams, &resolver.fci, &resolver.fcc);
@@ -316,7 +316,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqstm_desc, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqstm, desc) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -356,7 +356,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqstm, descAsync) {
 	zend_error_handling zeh;
 	php_pq_callback_t resolver = PHP_PQ_CALLBACK_INIT;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "f", &resolver.fci, &resolver.fcc);
@@ -382,7 +382,7 @@ static PHP_METHOD(pqstm, descAsync) {
 static zend_always_inline void php_pqstm_deallocate_handler(INTERNAL_FUNCTION_PARAMETERS, zend_bool async)
 {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -416,7 +416,7 @@ static PHP_METHOD(pqstm, deallocateAsync)
 static inline void php_pqstm_prepare_handler(INTERNAL_FUNCTION_PARAMETERS, zend_bool async)
 {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -488,7 +488,7 @@ PHP_MINIT_FUNCTION(pqstm)
 	php_pqstm_class_entry->create_object = php_pqstm_create_object;
 
 	memcpy(&php_pqstm_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqstm_object_handlers.offset = XtOffsetOf(php_pqstm_object_t, zo);
+	php_pqstm_object_handlers.offset = offsetof(php_pqstm_object_t, zo);
 	php_pqstm_object_handlers.free_obj = php_pqstm_object_free;
 	php_pqstm_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqstm_object_handlers.write_property = php_pq_object_write_prop;

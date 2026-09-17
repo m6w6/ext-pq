@@ -76,7 +76,7 @@ ZEND_END_ARG_INFO();
 static PHP_METHOD(pqcancel, __construct) {
 	zend_error_handling zeh;
 	zval *zconn;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters(ZEND_NUM_ARGS(), "O", &zconn, php_pqconn_class_entry);
@@ -108,7 +108,7 @@ ZEND_BEGIN_ARG_INFO_EX(ai_pqcancel_cancel, 0, 0, 0)
 ZEND_END_ARG_INFO();
 static PHP_METHOD(pqcancel, cancel) {
 	zend_error_handling zeh;
-	ZEND_RESULT_CODE rv;
+	zend_result rv;
 
 	zend_replace_error_handling(EH_THROW, exce(EX_INVALID_ARGUMENT), &zeh);
 	rv = zend_parse_parameters_none();
@@ -151,7 +151,7 @@ PHP_MINIT_FUNCTION(pqcancel)
 	php_pqcancel_class_entry->create_object = php_pqcancel_create_object;
 
 	memcpy(&php_pqcancel_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	php_pqcancel_object_handlers.offset = XtOffsetOf(php_pqcancel_object_t, zo);
+	php_pqcancel_object_handlers.offset = offsetof(php_pqcancel_object_t, zo);
 	php_pqcancel_object_handlers.free_obj = php_pqcancel_object_free;
 	php_pqcancel_object_handlers.read_property = php_pq_object_read_prop;
 	php_pqcancel_object_handlers.write_property = php_pq_object_write_prop;
