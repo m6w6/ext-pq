@@ -369,9 +369,7 @@ static void php_pqconn_object_gc_event_handlers(void *o, zval *return_value)
 
 		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(evhs), evh)
 		{
-			zval zcb;
-
-			add_next_index_zval(return_value, php_pq_callback_to_zval_no_addref(Z_PTR_P(evh), &zcb));
+			php_pq_callback_gc(Z_PTR_P(evh), return_value);
 		}
 		ZEND_HASH_FOREACH_END();
 	}
@@ -397,9 +395,7 @@ static void php_pqconn_object_gc_listeners(void *o, zval *return_value)
 
 		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(listeners), listener)
 		{
-			zval zcb;
-
-			add_next_index_zval(return_value, php_pq_callback_to_zval_no_addref(Z_PTR_P(listener), &zcb));
+			php_pq_callback_gc(Z_PTR_P(listener), return_value);
 		}
 		ZEND_HASH_FOREACH_END();
 	}
