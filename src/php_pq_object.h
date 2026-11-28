@@ -17,6 +17,8 @@
 	_intern_type intern; \
 	HashTable *prophandler; \
 	HashTable gc; \
+	zval *gc_values; \
+	uint32_t gc_values_size; \
 	zend_object zo;
 
 typedef struct php_pq_object {

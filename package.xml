@@ -138,6 +138,7 @@
     <file role="test" name="exceptions002.phpt" />
     <file role="test" name="fetch001.phpt" />
     <file role="test" name="flush001.phpt" />
+    <file role="test" name="gc001.phpt" />
     <file role="test" name="gh-issue015_listeners.phpt" />
     <file role="test" name="gh-issue015_statements.phpt" />
     <file role="test" name="gh-issue047_jsonb.phpt" />

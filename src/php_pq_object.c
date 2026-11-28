@@ -39,6 +39,9 @@ void php_pq_object_dtor(zend_object *o)
 	php_pq_object_t *obj = PHP_PQ_OBJ(NULL, o);
 
 	zend_hash_destroy(&obj->gc);
+	if (obj->gc_values) {
+		efree(obj->gc_values);
+	}
 	zend_object_std_dtor(o);
 }
 
@@ -168,34 +171,66 @@ HashTable *php_pq_object_properties(zval *object)
 }
 #endif
 
-static inline HashTable *php_pq_object_get_gc_ex(zend_object *object, HashTable *props, zval **table, int *n)
+/*
+ * The cycle collector frees the hash table get_gc returns, so it may only be one that was allocated on its own and belongs to the
+ * object, such as its property table. What the extension holds itself is therefore collected in obj->gc and handed over as a plain
+ * list of zvals. Only references the object really owns may be listed.
+ */
+static inline HashTable *php_pq_object_get_gc_ex(zend_object *object, zval **table, int *n)
 {
-	struct apply_pi_to_ht_arg arg = {NULL};
+	php_pq_object_t *obj = PHP_PQ_OBJ(NULL, object);
+	zval *value;
+	uint32_t count, i = 0;
 
-	arg.pq_obj = PHP_PQ_OBJ(NULL, object);
-	arg.ht = &arg.pq_obj->gc;
-	arg.gc = 1;
+	zend_hash_clean(&obj->gc);
 
-	if (GC_REFCOUNT(arg.ht) == 1) {
-		zend_hash_clean(arg.ht);
-		zend_hash_copy(arg.ht, props, NULL);
-		zend_hash_apply_with_argument(&arg.pq_obj->zo.ce->properties_info, apply_pi_to_ht, &arg);
+	/* an object whose constructor did not run, or threw, holds nothing */
+	if (obj->intern) {
+		struct apply_pi_to_ht_arg arg = {NULL};
+
+		arg.pq_obj = obj;
+		arg.ht = &obj->gc;
+		arg.gc = 1;
+
+		zend_hash_apply_with_argument(&obj->zo.ce->properties_info, apply_pi_to_ht, &arg);
 	}
 
-	*table = NULL;
-	*n = 0;
+	/* without a property table the declared properties live in the object's slots only */
+	if (!object->properties) {
+		int slot;
 
-	return arg.ht;
+		for (slot = 0; slot < object->ce->default_properties_count; ++slot) {
+			if (Z_TYPE(object->properties_table[slot]) != IS_UNDEF) {
+				zend_hash_next_index_insert(&obj->gc, &object->properties_table[slot]);
+			}
+		}
+	}
+
+	count = zend_hash_num_elements(&obj->gc);
+	if (count > obj->gc_values_size) {
+		obj->gc_values = safe_erealloc(obj->gc_values, count, sizeof(zval), 0);
+		obj->gc_values_size = count;
+	}
+	ZEND_HASH_FOREACH_VAL(&obj->gc, value)
+	{
+		ZVAL_COPY_VALUE(&obj->gc_values[i++], value);
+	}
+	ZEND_HASH_FOREACH_END();
+
+	*table = obj->gc_values;
+	*n = count;
+
+	return object->properties;
 }
 #if PHP_VERSION_ID >= 80000
 HashTable *php_pq_object_get_gc(zend_object *object, zval **table, int *n)
 {
-	return php_pq_object_get_gc_ex(object, zend_std_get_properties(object), table, n);
+	return php_pq_object_get_gc_ex(object, table, n);
 }
 #else
 HashTable *php_pq_object_get_gc(zval *object, zval **table, int *n)
 {
-	return php_pq_object_get_gc_ex(Z_OBJ_P(object), zend_std_get_properties(object), table, n);
+	return php_pq_object_get_gc_ex(Z_OBJ_P(object), table, n);
 }
 #endif
 

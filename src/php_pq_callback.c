@@ -69,20 +69,16 @@ zval *php_pq_callback_to_zval(php_pq_callback_t *cb, zval *tmp)
 	return &cb->fci.function_name;
 }
 
-zval *php_pq_callback_to_zval_no_addref(php_pq_callback_t *cb, zval *tmp)
+void php_pq_callback_gc(php_pq_callback_t *cb, zval *return_value)
 {
+	/* the two references php_pq_callback_addref() takes, not an [object, method] array nothing would own */
 	if (cb->fci.object) {
 		zval zo;
 
-		array_init_size(tmp, 2);
 		ZVAL_OBJ(&zo, cb->fci.object);
-		add_next_index_zval(tmp, &zo);
-		add_next_index_zval(tmp, &cb->fci.function_name);
-
-		return tmp;
+		add_next_index_zval(return_value, &zo);
 	}
-
-	return &cb->fci.function_name;
+	add_next_index_zval(return_value, &cb->fci.function_name);
 }
 
 zend_bool php_pq_callback_is_locked(php_pq_callback_t *cb)
